@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+    <div class="profile-container">
+        <h1>Welcome to your profile!</h1>
+        <p>Track your expenses and manage your finances below.</p>
+
+        <div class="expenses-summary">
+            <div>
+                <h2 id="total-amount">${{ "%.2f"|format(total) }}</h2>
+                <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Total Expenses</p>
+            </div>
+            <div class="expenses-stats">
+                <div class="stat-item">
+                    <h4>Count</h4>
+                    <p id="expense-count">{{ expenses|length }}</p>
+                </div>
+                <div class="stat-item">
+                    <h4>Average</h4>
+                    <p id="expense-avg">${{ "%.2f"|format(total / expenses|length if expenses else 0) }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-expense">
+            <h3>➕ Add New Expense</h3>
+            <form id="expense-form">
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" name="description" placeholder="e.g., Groceries" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" name="amount" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="Food">🍔 Food</option>
+                        <option value="Transport">🚗 Transport</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Bills">💳 Bills</option>
+                        <option value="Other">📌 Other</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Add Expense</button>
+            </form>
+        </div>
+
+        <div class="expenses-list">
+            <h3>💰 Your Expenses</h3>
+            {% if expenses %}
+            <ul id="expenses-list">
+                {% for expense in expenses %}
+                <li class="expense-item" data-id="{{ expense.id }}">
+                    <div class="expense-description">{{ expense.description }}</div>
+                    <div class="expense-date">{{ expense.category }}</div>
+                    <div class="expense-amount">${{ "%.2f"|format(expense.amount) }}</div>
+                    <div class="expense-actions">
+                        <button type="button" class="btn-icon delete" title="Delete">🗑️</button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="expenses-empty">
+                <p>No expenses yet. Start tracking by adding one above!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="expenses-chart" id="chart-section" style="display: none;">
+            <h3 class="chart-title">📊 Spending by Category</h3>
+            <div class="chart-bars" id="chart-bars"></div>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="btn-submit" style="display: inline-block;">Logout</a>
+    </div>
+</section>
+
+{% endblock %}
